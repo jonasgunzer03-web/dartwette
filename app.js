@@ -320,6 +320,8 @@ function vorlesen() {
   if (!window.speechSynthesis) return melde('Dieses Handy kann nicht vorlesen.');
   const satz = new SpeechSynthesisUtterance(`${wer[p].name}, ${wer[p].titel}. ${w.spruch}. ${w.tipps.map(t => `${TIPPS[t].titel}: ${TIPPS[t].label}`).join('. ')}. Einsatz ${euro(r.gesamteinsatz)}. Möglicher Gewinn ${euro(r.gewinn)}.`);
   satz.lang = 'de-DE';
+  satz.onstart = () => { $('musik').volume = .2; }; // Musik leiser, solange vorgelesen wird
+  satz.onend = satz.onerror = () => { $('musik').volume = 1; };
   speechSynthesis.cancel();
   speechSynthesis.speak(satz);
 }
@@ -335,6 +337,18 @@ async function teilen() {
 }
 
 /* ---------- Bedienung ---------- */
+
+// Musik: läuft in Dauerschleife. Browser erlauben Ton erst nach dem ersten Tippen, deshalb startet sie spätestens dann.
+const musik = $('musik');
+let musikAn = true;
+try { musikAn = localStorage.getItem('dartwette:musik') !== 'aus'; } catch { /* Standard: an */ }
+function spieleMusik() {
+  $('tonKnopf').textContent = musikAn ? '🔊' : '🔇';
+  $('tonKnopf').setAttribute('aria-pressed', musikAn);
+  if (!musikAn || document.hidden) musik.pause();
+  else if (musik.paused) musik.play().catch(() => { /* wartet auf das erste Tippen */ });
+}
+document.addEventListener('visibilitychange', spieleMusik);
 
 let letztesEmoji = 0;
 const setzeEinsatz = (id, cent) => { if (id) entwurf.einzel[id] = cent; else entwurf.einsatz = cent; };
@@ -384,13 +398,18 @@ const tu = {
   raus(d) { if (confirm(`${wer[d.p].name} wirklich freigeben?`) && s.sitze[d.p]) sende('raus', { p: d.p, wen: s.sitze[d.p] }); },
   menue() { menue.innerHTML = menueInhalt(); menue.showModal(); },
   zu: () => menue.close(),
+  ton() {
+    musikAn = !musikAn;
+    try { localStorage.setItem('dartwette:musik', musikAn ? 'an' : 'aus'); } catch { /* egal */ }
+  },
   vorlesen, teilen,
 };
 
 document.addEventListener('click', e => {
-  if (e.target === bogen) return bogen.close(); // Tippen neben den Schein
+  if (e.target === bogen) bogen.close(); // Tippen neben den Schein
   const k = e.target.closest('[data-tu]');
   if (k && !k.disabled) tu[k.dataset.tu]?.(k.dataset);
+  spieleMusik();
 });
 bogen.addEventListener('input', e => {
   const { feld, id } = e.target.dataset;
@@ -409,3 +428,4 @@ bogen.addEventListener('input', e => {
 bogen.addEventListener('close', () => zeichne());
 
 zeichne();
+spieleMusik();

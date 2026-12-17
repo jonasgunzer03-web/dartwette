@@ -15,6 +15,7 @@ button:disabled{cursor:not-allowed}
 .netz{font-size:13px;margin-right:auto;display:flex;align-items:center;gap:6px}
 .netz:before{content:"";width:9px;height:9px;border-radius:50%;background:#4be08e}
 .netz.weg:before{background:var(--gelb)}
+.kopf #tonKnopf{padding:8px 12px;font-size:18px;line-height:1}
 .menueKnopf{padding:8px 14px;min-height:40px;border-radius:20px;background:var(--wand2);font-weight:600;font-size:15px}
 main{max-width:560px;margin:0 auto;padding:12px 16px calc(40px + env(safe-area-inset-bottom));display:grid;gap:18px}
 main.mitSchein{padding-bottom:190px}

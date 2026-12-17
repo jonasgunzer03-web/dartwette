@@ -15,12 +15,14 @@
 <header class="kopf">
   <strong class="marke">Dartwette</strong>
   <span id="netz" class="netz" role="status"></span>
+  <button id="tonKnopf" class="menueKnopf" data-tu="ton" aria-label="Musik" aria-pressed="true">🔊</button>
   <button id="menueKnopf" class="menueKnopf" data-tu="menue" hidden>Menü</button>
 </header>
 <main id="app"></main>
 <div id="meldung" class="meldung" role="status" aria-live="polite"></div>
 <dialog id="menue"></dialog>
 <dialog id="bogen" aria-label="Wettschein"></dialog>
+<audio id="musik" src="musik.m4a" loop preload="auto"></audio>
 <noscript>Diese App braucht JavaScript.</noscript>
 <script src="vendor/mqtt.min.js"></script>
 <script type="module" src="app.js"></script>

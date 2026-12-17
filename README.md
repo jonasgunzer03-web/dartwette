@@ -4,7 +4,7 @@ Kleines Partyspiel für fünf Freunde zur Darts-WM. Jeder wählt seinen Charakte
 
 ## Ändern
 
-Spieler, Quoten, Emojis, Lob und Roasts stehen in `inhalt.js`, die Fotos in `img/p1.jpg` bis `img/p5.jpg`.
+Spieler, Quoten, Emojis, Lob und Roasts stehen in `inhalt.js`, die Fotos in `img/p1.jpg` bis `img/p5.jpg`, der Song ist `musik.m4a`.
 
 Die Quoten für mehrere Tipps auf dasselbe Spiel sind geschätzt, alle anderen sind übernommen (Stand 17.12.2026).
 
