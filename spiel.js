@@ -1,6 +1,6 @@
 // Reine Spiellogik ohne Netz und Oberfläche.
 // Jedes Handy sammelt dieselben Ereignisse und berechnet daraus denselben Stand.
-import { SPIELER, SPIELE, GUTHABEN, MIN_SPRUCH, BOOSTER, LOB, ROAST } from './inhalt.js';
+import { SPIELER, SPIELE, HOST, GUTHABEN, MIN_SPRUCH, BOOSTER, LOB, ROAST } from './inhalt.js';
 
 const IDS = SPIELER.map(s => s.id);
 const ERGEBNISSE = [[3, 0], [3, 1], [3, 2], [0, 3], [1, 3], [2, 3]];
@@ -149,6 +149,7 @@ export const vergleiche = (a, b) => a.n - b.n || (a.id < b.id ? -1 : a.id > b.id
 export function berechne(ereignisse) {
   const s = { sitze: {}, siege: {}, pleiten: {}, lobNr: 0, roastNr: 0 };
   neueRunde(s, 1);
+  s.phase = 'lobby';
   for (const e of [...ereignisse].sort(vergleiche)) {
     const sitz = IDS.find(p => s.sitze[p] === e.c);
     const dran = e.r === s.runde;
@@ -167,6 +168,9 @@ export function berechne(ereignisse) {
         werteAus(s);
         break;
       }
+      case 'los':
+        if (sitz === HOST && dran && kannLos(s)) s.phase = 'bauen';
+        break;
       case 'wette': {
         const w = pruefeWette(e.w);
         if (!sitz || !dran || s.phase !== 'bauen' || !w) break;
@@ -199,12 +203,14 @@ export function berechne(ereignisse) {
         if (sitz && dran) werteAus(s, true);
         break;
       case 'neu':
-        if (sitz && dran) neueRunde(s, s.runde + 1);
+        if (sitz && dran && s.phase !== 'lobby') neueRunde(s, s.runde + 1);
         break;
     }
   }
   return s;
 }
+
+export const kannLos = s => s.phase === 'lobby' && Object.keys(s.sitze).length >= 2;
 
 export function kannStarten(s) {
   const sitze = Object.keys(s.sitze);

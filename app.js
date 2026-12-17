@@ -1,5 +1,5 @@
-import { SPIELER, SPIELE, EMOJIS, GUTHABEN, CHIPS, MIN_SPRUCH } from './inhalt.js';
-import { berechne, rechne, beine, kombis, kannStarten, pruefeWette, schlusstexte, euro, zaehle, TIPPS, MAERKTE } from './spiel.js';
+import { SPIELER, SPIELE, HOST, EMOJIS, GUTHABEN, CHIPS, MIN_SPRUCH } from './inhalt.js';
+import { berechne, rechne, beine, kombis, kannLos, kannStarten, pruefeWette, schlusstexte, euro, zaehle, TIPPS, MAERKTE } from './spiel.js';
 import { verbinde } from './netz.js';
 
 const $ = id => document.getElementById(id);
@@ -16,7 +16,7 @@ const voll = p => `${wer[p].name} (${wer[p].titel})`;
 // ?raum=xyz trennt mehrere Gruppen. ?broker und ?ich gibt es nur zum Testen auf dem eigenen Rechner.
 const url = new URLSearchParams(location.search);
 const lokal = ['localhost', '127.0.0.1'].includes(location.hostname);
-const raum = 'dartwette-7f3a9c41d2-v2/' + ((url.get('raum') || 'stammtisch').toLowerCase().replace(/[^a-z0-9-]/g, '').slice(0, 30) || 'stammtisch');
+const raum = 'dartwette-7f3a9c41d2-v3/' + ((url.get('raum') || 'stammtisch').toLowerCase().replace(/[^a-z0-9-]/g, '').slice(0, 30) || 'stammtisch');
 const profil = lokal ? url.get('ich') || '' : '';
 const entwurfOrt = `dartwette:entwurf2:${profil}`;
 
@@ -49,7 +49,7 @@ const sende = (t, daten) => netz.sende(t, daten) || melde('Gerade keine Verbindu
 const laden = () => `<div class="laden"><div class="scheibe"></div><h1>Verbinde …</h1></div>`;
 
 function auswahl() {
-  return `<div><h1>Wer bist du?</h1>${s.phase === 'bauen' ? '' : '<p class="vor">Die Runde läuft schon. Du kannst einsteigen und mitstimmen.</p>'}</div>
+  return `<div><h1>Wer bist du?</h1>${s.phase === 'lobby' ? `<p class="vor">${anzahl()}</p>` : `<p class="vor">${anzahl()} ${s.phase === 'bauen' ? 'Die Runde läuft schon, du kannst noch mitwetten.' : 'Die Runde läuft schon. Du kannst einsteigen und mitstimmen.'}</p>`}</div>
   <div class="kaempfer">${SPIELER.map(p => {
     const weg = s.sitze[p.id];
     return `<button data-tu="nimm" data-p="${p.id}" class="${weg ? 'weg' : ''}" ${weg ? 'disabled' : ''}>
@@ -58,6 +58,17 @@ function auswahl() {
   }).join('')}</div>
   <p class="fuss">Dein Platz ist belegt, obwohl du es bist? <button data-tu="menue" class="textlink">Platz freigeben</button></p>
   <p class="fuss">Spielgeld, keine echten Wetten.</p>`;
+}
+
+const anzahl = () => { const n = Object.keys(s.sitze).length; return s.phase === 'lobby' ? `${n} von ${SPIELER.length} in der Lobby.` : `${n} von ${SPIELER.length} sind dabei.`; };
+
+function lobby() {
+  const n = Object.keys(s.sitze).length, host = wer[HOST].name;
+  return `<div class="lobbykopf"><span class="lobbyzahl">${n}<small>/${SPIELER.length}</small></span><h1>in der Lobby</h1></div>
+  <ul class="liste">${SPIELER.map(({ id, name, titel }) => `<li class="person ${s.sitze[id] ? '' : 'fehlt'}">${foto(id)}<span><b>${name}${id === ich ? ' – du' : ''}</b><small>(${titel})</small></span><span class="haken">${s.sitze[id] ? '✅ Da' : 'Fehlt noch'}${id === HOST ? '<br>Host' : ''}</span></li>`).join('')}</ul>
+  ${ich === HOST ? `<button class="knopf" data-tu="los" ${kannLos(s) ? '' : 'disabled'}>Runde starten</button>${n < 2 ? '<p class="fuss">Es braucht mindestens zwei Spieler.</p>' : ''}`
+    : `<p class="fuss lobbytext">${s.sitze[HOST] ? `${host} startet die Runde.` : `${host} muss noch kommen und die Runde starten.`}</p>`}
+  ${n < SPIELER.length ? '<button class="knopf zwei" data-tu="teilen">Link teilen</button>' : ''}`;
 }
 
 /* Wettangebot */
@@ -226,7 +237,7 @@ function menueInhalt() {
   const da = Object.keys(s.sitze);
   return `<div><h2>Menü</h2>
     ${da.length ? `<p>Ist jemand weg oder hat das Handy gewechselt? Dann gib den Platz frei.</p><ul class="liste">${da.map(p => `<li class="person">${foto(p)}<span><b>${wer[p].name}</b></span><button class="raus" data-tu="${p === ich ? 'geh' : 'raus'}" data-p="${p}">${p === ich ? 'Abmelden' : 'Freigeben'}</button></li>`).join('')}</ul>` : '<p>Noch niemand angemeldet.</p>'}
-    ${ich && s.phase !== 'bauen' ? '<button class="knopf zwei" data-tu="neu">Runde abbrechen, neu anfangen</button>' : ''}
+    ${ich && !['lobby', 'bauen'].includes(s.phase) ? '<button class="knopf zwei" data-tu="neu">Runde abbrechen, neu anfangen</button>' : ''}
     <button class="knopf zwei" data-tu="teilen">Link teilen</button>
     <button class="knopf" data-tu="zu">Schließen</button></div>`;
 }
@@ -247,9 +258,9 @@ function zeichne() {
   if (warSitz && !ich && !gehtFreiwillig) melde(s.sitze[warSitz] ? `Zu langsam, ${wer[warSitz].name} ist schon vergeben.` : 'Dein Platz wurde freigegeben.');
   warSitz = ich; gehtFreiwillig = false;
 
-  const name = !warSchonDa ? 'laden' : s.phase === 'bauen' ? (!ich ? 'auswahl' : s.wetten[ich] ? 'warten' : 'bauen') : !ich ? 'auswahl' : s.phase;
+  const name = !warSchonDa ? 'laden' : s.phase === 'lobby' ? (ich ? 'lobby' : 'auswahl') : s.phase === 'bauen' ? (!ich ? 'auswahl' : s.wetten[ich] ? 'warten' : 'bauen') : !ich ? 'auswahl' : s.phase;
   const ansicht = `${name}:${s.runde}:${s.index}`;
-  const html = { laden, auswahl, bauen, warten, show, abstimmen, ergebnis }[name]();
+  const html = { laden, auswahl, lobby, bauen, warten, show, abstimmen, ergebnis }[name]();
   if (menue.open) menue.innerHTML = menueInhalt();
   if (bogen.open && name !== 'bauen') bogen.close();
   if (html === letztesHtml) return;
@@ -355,6 +366,7 @@ const setzeEinsatz = (id, cent) => { if (id) entwurf.einzel[id] = cent; else ent
 
 const tu = {
   nimm: d => sende('nimm', { p: d.p }),
+  los: () => sende('los', { r: s.runde }),
   reiter(d) { reiter = d.id; zeichne(); },
   tipp(d) {
     const vorher = beine(entwurf.tipps).length;

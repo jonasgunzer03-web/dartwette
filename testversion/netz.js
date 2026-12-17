@@ -1,5 +1,5 @@
 // Ersatz für ../netz.js in der Testversion: keine Verbindung, die anderen vier spielen als Bots.
-import { SPIELER, SPIELE, EMOJIS, CHIPS } from './inhalt.js';
+import { SPIELER, SPIELE, HOST, EMOJIS, CHIPS } from './inhalt.js';
 import { berechne, pruefeWette, MAERKTE } from './spiel.js';
 
 const SPRUECHE = [
@@ -53,6 +53,8 @@ export function verbinde({ beiAenderung, beiReaktion }) {
       const r = s.runde;
       if (!s.sitze[p]) {
         if (rausgeworfen.get(p) !== r && soweit(`sitz${p}${r}`, 700, 4000)) eintrag(bot, 'nimm', { p });
+      } else if (s.phase === 'lobby') {
+        if (p === HOST && Object.keys(s.sitze).length === SPIELER.length && soweit('los', 1500, 3000)) eintrag(bot, 'los', { r });
       } else if (s.phase === 'bauen') {
         if (!s.wetten[p] && soweit(`wette${p}${r}`, 5000, 14000)) eintrag(bot, 'wette', { r, w: botWette() });
       } else if (s.phase === 'show') {

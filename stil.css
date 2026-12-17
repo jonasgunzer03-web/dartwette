@@ -126,6 +126,14 @@ button.person:disabled{background:var(--wand2);color:var(--papier)}
 .person>.haken,.person>.quote{flex:none}
 .haken{font-weight:700;font-size:15px;max-width:38%;text-align:right}
 
+/* Lobby */
+.lobbykopf{text-align:center;padding:10px 0 4px}
+.lobbyzahl{font:800 92px/1 var(--fett);color:var(--gelb);font-variant-numeric:tabular-nums}
+.lobbyzahl small{font-size:46px;color:var(--papier)}
+.fehlt{background:none;outline:2px dashed #ffffff3d;outline-offset:-2px}
+.fehlt .foto{filter:grayscale(1) brightness(.55)}
+.lobbytext{font-size:18px}
+
 /* Show */
 .buehne{position:relative;display:grid;justify-items:center;text-align:center;gap:6px;padding-top:6px}
 .scheibe{position:relative;width:min(62vw,250px);aspect-ratio:1;display:grid;place-items:center;margin-bottom:8px}

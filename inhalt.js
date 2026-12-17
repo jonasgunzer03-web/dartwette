@@ -8,6 +8,9 @@ export const SPIELER = [
   { id: 'p5', name: 'Bene', titel: 'Sven' },
 ];
 
+// Wer die Runde aus der Lobby startet
+export const HOST = 'p3';
+
 export const EMOJIS = ['😹', '😂', '💀', '🤡', '🔥', '🤮', '🧢', '👏'];
 
 // Fiktives Guthaben pro Runde, in Cent

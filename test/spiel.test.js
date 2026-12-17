@@ -13,7 +13,7 @@ function log() {
 const runde = () => { // drei Spieler, alle Wetten abgegeben, Show läuft
   const l = log();
   l('A', 'nimm', { p: 'p1' })('B', 'nimm', { p: 'p2' })('C', 'nimm', { p: 'p3' });
-  l('A', 'wette', { r: 1, w: W(['m2b']) })('B', 'wette', { r: 1, w: W(['m2a']) })('C', 'wette', { r: 1, w: W(['m1a']) })('A', 'start', { r: 1 });
+  l('C', 'los', { r: 1 })('A', 'wette', { r: 1, w: W(['m2b']) })('B', 'wette', { r: 1, w: W(['m2a']) })('C', 'wette', { r: 1, w: W(['m1a']) })('A', 'start', { r: 1 });
   return l;
 };
 const zurAbstimmung = () => runde()('A', 'weiter', { r: 1, von: 0 })('B', 'weiter', { r: 1, von: 1 })('C', 'weiter', { r: 1, von: 2 });
@@ -68,7 +68,7 @@ test('ungültige Wetten fallen durch', () => {
 });
 
 test('Booster wird ausgelost, ist überall gleich und lässt sich nicht selbst setzen', () => {
-  const l = log()('A', 'nimm', { p: 'p1' })('A', 'wette', { r: 1, w: W(['m1a', 'm2b', 'm3.sieger.1'], { boost: 999 }) });
+  const l = log()('A', 'nimm', { p: 'p1' })('B', 'nimm', { p: 'p3' })('B', 'los', { r: 1 })('A', 'wette', { r: 1, w: W(['m1a', 'm2b', 'm3.sieger.1'], { boost: 999 }) });
   const w = berechne(l.ev).wetten.p1;
   assert.ok(w.boost >= 0.5 && w.boost <= 10);
   assert.equal(berechne([...l.ev].reverse()).wetten.p1.boost, w.boost);
@@ -81,7 +81,7 @@ test('alle Quoten sind plausibel, alle IDs eindeutig', () => {
 });
 
 test('Start erst, wenn alle angemeldeten Spieler abgegeben haben', () => {
-  const l = log()('A', 'nimm', { p: 'p1' })('B', 'nimm', { p: 'p2' })('A', 'wette', { r: 1, w: W(['m1a']) })('A', 'start', { r: 1 });
+  const l = log()('A', 'nimm', { p: 'p1' })('B', 'nimm', { p: 'p3' })('B', 'los', { r: 1 })('A', 'wette', { r: 1, w: W(['m1a']) })('A', 'start', { r: 1 });
   assert.equal(berechne(l.ev).phase, 'bauen');
   l('B', 'wette', { r: 1, w: W(['m1b']) });
   assert.ok(kannStarten(berechne(l.ev)));
@@ -138,4 +138,13 @@ test('Lob für Sieger, drei Zeilen Roast für alle Letzten, ohne offene Platzhal
 test('bei komplettem Gleichstand wird niemand geroastet', () => {
   const s = berechne(zurAbstimmung()('A', 'stimme', { r: 1, p: 'p2' })('B', 'stimme', { r: 1, p: 'p3' })('C', 'stimme', { r: 1, p: 'p1' }).ev);
   assert.deepEqual(s.verlierer, []);
+});
+
+test('Lobby: nur der Host startet, erst ab zwei Spielern', () => {
+  const l = log()('A', 'nimm', { p: 'p3' })('A', 'los', { r: 1 });
+  assert.equal(berechne(l.ev).phase, 'lobby', 'allein geht es nicht');
+  l('B', 'nimm', { p: 'p1' })('B', 'los', { r: 1 })('B', 'wette', { r: 1, w: W(['m1a']) })('B', 'neu', { r: 1 });
+  assert.equal(berechne(l.ev).phase, 'lobby', 'Mitspieler können nicht starten');
+  assert.deepEqual(berechne(l.ev).wetten, {});
+  assert.equal(berechne(l('A', 'los', { r: 1 }).ev).phase, 'bauen');
 });

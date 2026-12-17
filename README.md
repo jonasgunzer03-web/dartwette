@@ -1,6 +1,6 @@
 # Dartwette
 
-Kleines Partyspiel für fünf Freunde zur Darts-WM. Jeder wählt seinen Charakter, baut eine Wette mit Spielgeld (Einzel, Kombi oder System) und schreibt einen Spruch dazu. Alle Wetten werden gemeinsam vorgestellt und live mit Emojis kommentiert, danach wird abgestimmt. Kein echtes Geld.
+Kleines Partyspiel für fünf Freunde zur Darts-WM. Jeder wählt seinen Charakter und wartet in der Lobby, bis der Host (`HOST` in `inhalt.js`) die Runde startet. Dann baut jeder eine Wette mit Spielgeld (Einzel, Kombi oder System) und schreibt einen Spruch dazu. Alle Wetten werden gemeinsam vorgestellt und live mit Emojis kommentiert, danach wird abgestimmt. Kein echtes Geld.
 
 ## Ändern
 
