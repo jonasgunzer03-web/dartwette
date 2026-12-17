@@ -1,0 +1,109 @@
+:root{--wand:#0c3327;--wand2:#124535;--papier:#f6ecd2;--papier2:#eadcb8;--tinte:#1b1712;--grau:#675c48;--rot:#c01d2b;--gruen:#0f6b45;--gelb:#ffc93c;
+--fett:"Avenir Next Condensed","Roboto Condensed","Arial Narrow",sans-serif-condensed,sans-serif;--text:-apple-system,"Segoe UI",Roboto,sans-serif}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;min-height:100dvh;background:var(--wand);color:var(--papier);font:17px/1.45 var(--text);-webkit-tap-highlight-color:transparent}
+h1,h2,h3,p{margin:0}
+h1,h2,.marke,.quote,.gross{font-family:var(--fett);font-weight:800;line-height:1.05;text-wrap:balance}
+h1{font-size:clamp(34px,10vw,46px)}h2{font-size:25px}
+button,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none;touch-action:manipulation}
+button:disabled{cursor:not-allowed}
+:focus-visible{outline:3px solid var(--gelb);outline-offset:2px}
+.kopf{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:10px;padding:calc(8px + env(safe-area-inset-top)) 16px 8px;background:var(--wand);min-height:52px}
+.marke{font-size:22px}
+.netz{font-size:13px;margin-right:auto;display:flex;align-items:center;gap:6px}
+.netz:before{content:"";width:9px;height:9px;border-radius:50%;background:#4be08e}
+.netz.weg:before{background:var(--gelb)}
+.menueKnopf{padding:8px 14px;min-height:40px;border-radius:20px;background:var(--wand2);font-weight:600;font-size:15px}
+main{max-width:560px;margin:0 auto;padding:12px 16px calc(40px + env(safe-area-inset-bottom));display:grid;gap:18px}
+main.mitSchein{padding-bottom:190px}
+.vor{margin-top:8px;opacity:.9}
+img{height:auto}
+.foto{display:block;object-fit:cover;border-radius:50%;aspect-ratio:1;background:var(--wand2)}
+.knopf{display:block;width:100%;min-height:54px;padding:12px 18px;border-radius:12px;background:var(--rot);color:#fff;font-weight:700;font-size:18px;text-align:center}
+.knopf:active{transform:translateY(2px)}
+.knopf.zwei{background:var(--wand2)}
+.knopf.papier{background:var(--papier2);color:var(--tinte)}
+.knopf:disabled{background:#42594f;color:#d5dfd9}
+
+/* Auswahl */
+.kaempfer{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.kaempfer button{position:relative;text-align:left;padding:0;border-radius:14px;overflow:hidden;background:var(--papier);color:var(--tinte);display:flex;flex-direction:column}
+.kaempfer button:last-child{grid-column:1/-1;flex-direction:row;align-items:center}
+.kaempfer img{width:100%;aspect-ratio:1;object-fit:cover;display:block}
+.kaempfer button:last-child img{width:42%}
+.kaempfer div{padding:10px 12px 14px}
+.kaempfer .gross{font-size:27px;display:block}
+.kaempfer small{display:block;font-size:14px;line-height:1.3;color:var(--grau)}
+.kaempfer .weg img{filter:grayscale(1) brightness(.6)}
+.kaempfer .weg{background:#b9b29c}
+.kaempfer .weg small{color:#40382a}
+.stempel{position:absolute;top:22%;left:8px;border:3px solid var(--papier);color:var(--papier);background:var(--rot);padding:3px 10px;font:800 19px var(--fett);transform:rotate(-9deg)}
+
+/* Wettschein */
+.zettel{background:var(--papier);color:var(--tinte);border-radius:14px;padding:16px;display:grid;gap:12px}
+.zettel>p{color:var(--grau);font-size:15px;margin-top:-6px}
+.spiel{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.spiel .zeit{grid-column:1/-1;font-size:14px;color:var(--grau)}
+.tipp{min-height:78px;border-radius:10px;padding:9px 10px;background:var(--papier2);text-align:left;display:flex;flex-direction:column;justify-content:space-between;line-height:1.2;font-size:16px}
+.quote{font-size:24px;font-variant-numeric:tabular-nums}
+[aria-pressed=true]{background:var(--gruen)!important;color:#fff!important}
+.quatsch{display:flex;justify-content:space-between;align-items:center;gap:12px;width:100%;min-height:54px;padding:9px 12px;border-radius:10px;background:var(--papier2);text-align:left;line-height:1.25;font-size:16px}
+.einheiten{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.einheiten button{min-height:56px;border-radius:10px;background:var(--papier2);font-size:27px}
+.menge{font:800 27px/1.15 var(--fett)}
+input[type=range]{width:100%;height:36px;margin:0;accent-color:var(--rot)}
+label{font-weight:600;font-size:15px;display:grid;gap:6px}
+input[type=text],textarea{width:100%;border:2px solid #b9a97f;border-radius:10px;padding:11px 12px;background:#fffaf0;font-weight:400;font-size:17px;resize:vertical}
+.klein{min-height:44px;padding:9px 14px;border-radius:10px;background:var(--papier2);font-weight:600;font-size:16px;justify-self:start}
+.schein{position:fixed;left:0;right:0;bottom:0;z-index:4;background:var(--tinte);color:var(--papier);padding:12px 16px calc(12px + env(safe-area-inset-bottom))}
+.schein>div{max-width:528px;margin:0 auto;display:grid;gap:8px}
+.zeile{display:flex;justify-content:space-between;align-items:baseline;gap:12px}
+.zeile .quote{font-size:30px;color:var(--gelb)}
+.risiko{font-size:14px;line-height:1.3}
+
+/* Warteraum, Abstimmung, Ergebnis */
+.liste{display:grid;gap:10px;list-style:none;margin:0;padding:0}
+.person{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:var(--wand2);border-radius:12px;padding:10px 12px;min-height:76px}
+.person img{width:56px;flex:none}
+.person>span{flex:1;min-width:0;overflow-wrap:anywhere}
+.person b{display:block;font-size:18px}
+.person small{font-size:15px;opacity:.9;display:block}
+button.person{background:var(--papier);color:var(--tinte)}
+button.person:disabled{background:var(--wand2);color:var(--papier)}
+.person>.haken,.person>.quote{flex:none}
+.haken{font-weight:700;font-size:15px;max-width:38%;text-align:right}
+
+/* Show */
+.buehne{position:relative;display:grid;justify-items:center;text-align:center;gap:6px;padding-top:6px}
+.scheibe{position:relative;width:min(62vw,250px);aspect-ratio:1;display:grid;place-items:center;margin-bottom:8px}
+.scheibe:before{content:"";position:absolute;inset:0;border-radius:50%;border:9px solid #15120e;background:repeating-conic-gradient(#15120e 0 18deg,var(--papier) 18deg 36deg);animation:dreh 40s linear infinite}
+.scheibe img{position:relative;width:72%;border:5px solid var(--rot)}
+.auftritt .scheibe img{animation:auftritt .8s cubic-bezier(.2,1.5,.4,1) both}
+.auftritt .tippliste li{animation:rein .45s both;animation-delay:calc(.5s + var(--i)*.25s)}
+.tippliste{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.tippliste li{display:flex;justify-content:space-between;align-items:center;gap:12px;border-bottom:2px dashed #cdbd92;padding-bottom:8px;line-height:1.25}
+.zitat{font-size:19px!important;color:var(--tinte)!important;margin:0!important;overflow-wrap:anywhere}
+.summe{background:var(--tinte);color:var(--papier);border-radius:10px;padding:12px 14px}
+.summe .zeile+.zeile{margin-top:4px}
+.summe .gewinn{color:var(--gelb);font:800 23px/1.15 var(--fett);text-align:right}
+.sieger{display:flex;justify-content:center;flex-wrap:wrap;gap:10px}
+.sieger .scheibe{width:min(56vw,230px)}
+.sieger.viele .scheibe{width:min(40vw,160px)}
+.regen{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:3}
+.regen i{position:absolute;top:-50px;font-style:normal;font-size:30px;animation:fall 3.4s linear both}
+.laden{display:grid;justify-items:center;gap:20px;text-align:center;padding-top:16vh}
+.laden .scheibe{width:130px}.laden .scheibe:before{animation-duration:2.5s}
+.fuss{font-size:14px;opacity:.85;text-align:center}
+.meldung{position:fixed;z-index:9;left:16px;right:16px;top:calc(64px + env(safe-area-inset-top));max-width:528px;margin:auto;background:var(--gelb);color:var(--tinte);font-weight:600;padding:12px 16px;border-radius:12px;opacity:0;visibility:hidden;transition:opacity .2s,visibility .2s}
+.meldung.da{opacity:1;visibility:visible}
+dialog{border:0;border-radius:16px;background:var(--wand);color:var(--papier);width:min(92vw,460px);padding:20px;max-height:86dvh;overflow:auto}
+dialog::backdrop{background:#000a}
+dialog>div{display:grid;gap:12px}
+.raus{padding:8px 12px;min-height:44px;border-radius:10px;background:var(--rot);color:#fff;font-size:15px;font-weight:600;flex:none}
+@keyframes dreh{to{transform:rotate(1turn)}}
+@keyframes auftritt{from{transform:scale(0) rotate(-540deg)}}
+@keyframes rein{from{opacity:0;transform:translateX(-30px)}}
+@keyframes fall{to{transform:translateY(115vh) rotate(500deg)}}
+@media (prefers-reduced-motion:reduce){*,*:before{animation:none!important;transition:none!important}.regen{display:none}}

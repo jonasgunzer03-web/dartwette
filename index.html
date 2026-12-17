@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Dartwette</title>
+<meta name="description" content="Wettquatsch unter Freunden, ganz ohne echtes Geld.">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#0c3327">
+<meta name="apple-mobile-web-app-title" content="Dartwette">
+<link rel="icon" href="img/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="stil.css">
+</head>
+<body>
+<header class="kopf">
+  <strong class="marke">Dartwette</strong>
+  <span id="netz" class="netz" role="status"></span>
+  <button id="menueKnopf" class="menueKnopf" data-tu="menue" hidden>Menü</button>
+</header>
+<main id="app"></main>
+<div id="meldung" class="meldung" role="status" aria-live="polite"></div>
+<dialog id="menue"></dialog>
+<noscript>Diese App braucht JavaScript.</noscript>
+<script src="vendor/mqtt.min.js"></script>
+<script type="module" src="app.js"></script>
+</body>
+</html>
