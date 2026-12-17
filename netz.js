@@ -11,7 +11,7 @@ export function spieltag(d = new Date()) {
 
 const zufall = () => Array.from(crypto.getRandomValues(new Uint8Array(8)), b => b.toString(16).padStart(2, '0')).join('');
 
-export function verbinde({ raum, profil = '', broker = BROKER, beiAenderung }) {
+export function verbinde({ raum, profil = '', broker = BROKER, beiAenderung, beiReaktion }) {
   const tag = spieltag();
   const basis = `${raum}/${tag}/`;
   const speicher = `dartwette:${raum}:${tag}:${profil}`;
@@ -25,6 +25,18 @@ export function verbinde({ raum, profil = '', broker = BROKER, beiAenderung }) {
   let hoch = Math.max(0, ...ich.log.map(e => e.n));
   const leitungen = broker.map(url => ({ url, bereit: false, timer: 0, client: null }));
   const melde = () => beiAenderung();
+
+  // Emojis sind flüchtig: nicht gespeichert, nur wer gerade zuschaut sieht sie
+  const gesehen = new Set();
+  let reaktionNr = 0;
+  function reaktion(roh) {
+    let r;
+    try { r = JSON.parse(roh); } catch { return; }
+    if (!r || typeof r.id !== 'string' || gesehen.has(r.id)) return; // kommt über beide Broker an
+    if (gesehen.size > 2000) gesehen.clear();
+    gesehen.add(r.id);
+    beiReaktion(r);
+  }
 
   function nimmAuf(topic, roh) {
     const c = topic.slice(basis.length);
@@ -55,13 +67,14 @@ export function verbinde({ raum, profil = '', broker = BROKER, beiAenderung }) {
       clearTimeout(l.timer);
       l.timer = setTimeout(() => { if (aktuell() && client.connected) { l.bereit = true; melde(); } }, 1200);
     };
-    client.on('connect', () => client.subscribe(basis + '+', { qos: 1 }, err => {
+    client.on('connect', () => client.subscribe([basis + '+', basis + 'r/+'], { qos: 1 }, err => {
       if (err || !aktuell()) return;
       veroeffentliche(l);
       bald();
     }));
     client.on('message', (topic, roh) => {
       if (!aktuell()) return;
+      if (topic.startsWith(basis + 'r/')) return reaktion(roh.toString());
       const neu = nimmAuf(topic, roh.toString());
       if (!l.bereit) bald();
       if (neu) melde();
@@ -86,6 +99,12 @@ export function verbinde({ raum, profil = '', broker = BROKER, beiAenderung }) {
     ich: ich.c,
     bereit: () => leitungen.some(l => l.bereit),
     ereignisse: () => [...alle.values()],
+    tag,
+    reagiere(daten) {
+      const roh = JSON.stringify({ ...daten, id: `${ich.c}-${Date.now()}-${reaktionNr++}` });
+      for (const l of leitungen) if (l.client?.connected) l.client.publish(`${basis}r/${ich.c}`, roh, { qos: 0 });
+      reaktion(roh);
+    },
     sende(t, daten = {}) {
       if (!leitungen.some(l => l.bereit)) return false;
       hoch = Math.max(hoch + 1, Date.now());
