@@ -14,4 +14,6 @@ Statische Seite ohne Build-Schritt. Die Handys synchronisieren sich Ã¼ber zwei Ã
 
 Mehrere Gruppen trennt man mit `?raum=name` am Ende des Links.
 
+Solo-Testversion mit Bots bauen: `python3 testversion/bauen.py ZIELORDNER`
+
 Tests: `npm test`
